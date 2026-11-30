@@ -126,7 +126,26 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ callsign, passcode }),
       });
-      const data = await res.json();
+      
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        return {
+          success: false,
+          message: 'Cloud service unavailable. The backend API is not running or DATABASE_URL is not configured on this host. Use Local Dossier mode for offline play.',
+        };
+      }
+
+      const text = await res.text();
+      let data: any;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        return {
+          success: false,
+          message: 'Invalid response from cloud gateway. Use Local Dossier mode for offline play.',
+        };
+      }
+
       if (!res.ok) {
         return { success: false, message: data.error || 'Cloud authentication failed.' };
       }
@@ -161,7 +180,8 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
       // Hydrate state from cloud
       try {
         const syncRes = await fetch('/api/profile/sync');
-        if (syncRes.ok) {
+        const syncContentType = syncRes.headers.get('content-type') || '';
+        if (syncRes.ok && syncContentType.includes('application/json')) {
           const syncData = await syncRes.json();
           if (syncData.state) {
             // Apply synced state to local stores
@@ -200,7 +220,26 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ callsign, passcode }),
       });
-      const data = await res.json();
+
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        return {
+          success: false,
+          message: 'Cloud service unavailable. The backend API is not running or DATABASE_URL is not configured on this host. Use Local Dossier mode for offline play.',
+        };
+      }
+
+      const text = await res.text();
+      let data: any;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        return {
+          success: false,
+          message: 'Invalid response from cloud gateway. Use Local Dossier mode for offline play.',
+        };
+      }
+
       if (!res.ok) {
         return { success: false, message: data.error || 'Cloud registration failed.' };
       }

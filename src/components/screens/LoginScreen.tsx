@@ -343,6 +343,10 @@ export const LoginScreen: React.FC = () => {
           {/* MODE 3: CLOUD SYNC */}
           {mode === 'cloud' && (
             <form onSubmit={handleCloudAuth} className="flex flex-col gap-3.5">
+              <div className="p-2.5 rounded bg-[#38BDF8]/10 border border-[#38BDF8]/30 text-[11px] text-[#D4D4D8] leading-relaxed">
+                Cloud Sync connects to a hosted Neon Postgres instance via Vercel Serverless. For standalone/offline gameplay, use <strong className="text-[#10B981]">OPERATOR</strong> or <strong className="text-[#10B981]">NEW DOSSIER</strong>.
+              </div>
+
               <div>
                 <label className="text-xs text-[#A1A1AA] block mb-1.5 uppercase font-bold">
                   NEON POSTGRES CALLSIGN
