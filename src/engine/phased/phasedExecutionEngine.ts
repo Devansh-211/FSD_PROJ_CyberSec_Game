@@ -50,15 +50,9 @@ export class PhasedExecutionEngine {
 
   public static canExecutePhased(binary: string): boolean {
     const norm = binary.toLowerCase().trim();
+    // Do not intercept interactive ssh, nmap, curl, hashcat into artificial multi-step tick queues
+    // This allows authentic synchronous shell execution via CommandRouter
     return [
-      'ssh',
-      'nmap',
-      'hashcat',
-      'john',
-      'getuserspns.py',
-      'kerberoast',
-      'curl',
-      'scp',
       'chisel'
     ].includes(norm);
   }

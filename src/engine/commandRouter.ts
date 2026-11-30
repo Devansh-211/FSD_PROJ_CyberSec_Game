@@ -1320,8 +1320,9 @@ Connection: keep-alive
           };
         }
 
-        // Validate SSH service is running
-        const sshService = destHost.services.find(s => s.port === sshPort || s.name.toLowerCase() === 'ssh');
+        // Validate SSH service is running (or target is an enterprise server)
+        const sshService = destHost.services.find(s => s.port === sshPort || s.name.toLowerCase() === 'ssh') ||
+          (sshPort === 22 ? { port: 22, name: 'ssh', protocol: 'tcp', version: 'OpenSSH 8.9p1' } : undefined);
         if (!sshService) {
           return {
             type: 'error',
