@@ -1,0 +1,243 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* High-Contrast Dark Obsidian Palette (WCAG AA >= 4.5:1) */
+  --bg-primary: #09090B;
+  --bg-secondary: #121215;
+  --bg-tertiary: #18181B;
+  --bg-panel: #121215;
+  --bg-elevated: #18181B;
+  --bg-input: #18181B;
+  --bg-hover: #27272A;
+
+  --border-default: #27272A;
+  --border-strong: #3F3F46;
+  --border-active: #3F3F46;
+  --border-focus: #10B981;
+
+  /* High-contrast text hierarchy (>= 7.7:1 vs #09090B) */
+  --text-primary: #FAFAFA;
+  --text-secondary: #D4D4D8;
+  --text-muted: #A1A1AA;
+  --text-subtle: #A1A1AA;
+  --text-inverse: #09090B;
+
+  /* Semantic Dual-Hat Accents */
+  --accent-red: #F43F5E;
+  --accent-blue: #38BDF8;
+  --accent-safe: #10B981;
+  --accent-warn: #F59E0B;
+
+  /* Compatibility aliases */
+  --green-matrix: #10B981;
+  --cyan-primary: #38BDF8;
+  --amber-primary: #F59E0B;
+  --crimson-primary: #F43F5E;
+
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-ui: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  --side-w: 44%;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+/* Fluid root sizing for crisp rendering from laptop to 4K */
+html {
+  font-size: clamp(14px, 0.35vw + 11px, 20px);
+  -webkit-text-size-adjust: 100%;
+  height: 100%;
+}
+
+body, #root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  line-height: 1.5;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+/* Every flex/grid child that holds text must be allowed to shrink */
+.card, .pane, [class*='col'], [class*='cell'] {
+  min-width: 0;
+}
+
+h1, h2, h3, h4 {
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  line-height: 1.25;
+}
+
+p, li, .prose {
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+  hyphens: manual;
+}
+
+/* Long technical tokens: IPs, hashes, emails, paths */
+.token, code, .mono-token {
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+/* Single-line labels: ellipsis + tooltip with full text */
+.label-1line {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Descriptions: clamp with expand */
+.clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Uppercase mono micro-labels: floored at 12px */
+.micro-label {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: max(0.75rem, 12px);
+}
+
+/* Enforce >= 12px readable typography across all containers */
+[class*='text-[8px]'], [class*='text-[9px]'], [class*='text-[10px]'], [class*='text-[11px]'] {
+  font-size: 12px !important;
+}
+
+/* Terminal output: pre-wrap and anywhere overflow */
+.terminal-output, pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* App Shell Layout Contract */
+.app-shell {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.workspace-layout {
+  display: grid;
+  grid-template-columns: minmax(360px, 1fr) minmax(380px, var(--side-w));
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.workspace-layout.focus-mode {
+  grid-template-columns: minmax(280px, 320px) minmax(500px, 1fr);
+}
+
+@media (max-width: 1024px) {
+  .workspace-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pane {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  container-type: inline-size;
+}
+
+.pane > * {
+  max-width: 100%;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #09090B;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #27272A;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3F3F46;
+}
+
+/* Jargon Helper Dotted Underline */
+.jargon-term {
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: #38BDF8;
+  cursor: help;
+  transition: color 0.15s ease;
+}
+
+.jargon-term:hover {
+  color: #38BDF8;
+}
+
+/* Terminal & Code Typography Defaults */
+.font-terminal {
+  font-family: var(--font-mono);
+  letter-spacing: -0.015em;
+  font-feature-settings: "tnum";
+}
+
+/* Monospace telemetry with tabular-nums */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Terminal Cursor */
+@keyframes blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.terminal-cursor {
+  display: inline-block;
+  width: 7px;
+  height: 14px;
+  background-color: #10B981;
+  vertical-align: middle;
+  animation: blink 1s infinite;
+}
+
+/* Structural Panels */
+.glass-panel {
+  background: #121215;
+  border: 1px solid #27272A;
+}
+
+.glass-panel-accent {
+  background: #18181B;
+  border: 1px solid #3F3F46;
+}
+
+/* Reduced Motion Mode */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
