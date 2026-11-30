@@ -2057,12 +2057,6 @@ Defensive Patch: Transition service accounts to Group Managed Service Accounts (
   codex dcsync       - Directory Replication attacks & DACL audits`
         };
 
-      case 'pwd':
-        return {
-          type: 'output',
-          output: state.currentDirectory || '/home/operator'
-        };
-
       case 'uname':
         const isUnameAll = cmd.args.includes('-a');
         return {
