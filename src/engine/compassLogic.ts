@@ -123,17 +123,6 @@ export function deriveNextIdeas(
     ];
   }
 
-  // Authoritative task-specific next step derived from operation walk-through
-  const redSteps = OracleSolver.buildRedWalkthroughSteps(operation);
-  const nextTargetStep = redSteps.find(s => !s.completed);
-  if (nextTargetStep && nextTargetStep.command) {
-    const upcoming = redSteps.filter(s => !s.completed).slice(0, 3);
-    return upcoming.map(u => ({
-      cmd: u.command,
-      reason: `${u.title}: ${u.whatWasExpected}`
-    }));
-  }
-
   const hosts = Object.values(operation.hosts);
   const activeHost = operation.hosts[operation.activeHostId] || hosts[0];
   const perimeterHost = hosts.find(h => h.id === 'host_omega' || h.id === 'host_gateway') || hosts.find(h => h.id !== 'host_workstation');
@@ -142,6 +131,26 @@ export function deriveNextIdeas(
 
   const currObj = operation.objectives.find(o => !o.isCompleted);
   const objCategory = currObj?.category || 'recon';
+
+  // Authoritative task-specific next step derived from operation walk-through
+  // Only override if the oracle's next step aligns with the current unmet objective phase
+  // In Operation First Light, if we are in 'pivot' / explore phase, prefer explore commands (ls, ps, chisel, GetUserSPNs)
+  const redSteps = OracleSolver.buildRedWalkthroughSteps(operation);
+  const nextTargetStep = redSteps.find(s => !s.completed);
+  if (nextTargetStep && nextTargetStep.command && objCategory !== 'pivot') {
+    // If we are in recon/access, ensure we do not jump straight to sudo/flag
+    const isUnmetObjectiveLoot = objCategory === 'loot' || objCategory === 'exfil';
+    if (!nextTargetStep.command.includes('flag.txt') || isUnmetObjectiveLoot) {
+      const upcoming = redSteps.filter(s => !s.completed).slice(0, 3);
+      const filtered = upcoming.filter(u => !u.command.includes('flag.txt') || isUnmetObjectiveLoot);
+      if (filtered.length > 0) {
+        return filtered.map(u => ({
+          cmd: u.command,
+          reason: `${u.title}: ${u.whatWasExpected}`
+        }));
+      }
+    }
+  }
 
   const knownCredFact = operation.facts.find(f => f.category === 'credential');
   const knownServiceFact = operation.facts.find(f => f.category === 'service');

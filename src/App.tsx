@@ -34,6 +34,9 @@ import { DiagnosticsOverlay } from './components/dev/DiagnosticsOverlay';
 import { initializeGameRuntime } from './engine/gameLoop';
 import { FloatingPortal } from './components/ui/overlay/FloatingPortal';
 import { OVERLAY_Z_INDEX } from './components/ui/overlay/overlayTokens';
+import { HelpBotWidget } from './components/help/HelpBotWidget';
+import { deriveNextIdeas } from './engine/compassLogic';
+import { useHelpBotStore } from './store/helpBotStore';
 
 export const App: React.FC = () => {
   const { currentScreen, setScreen, toasts, removeToast } = useUIStore();
@@ -127,6 +130,16 @@ export const App: React.FC = () => {
     document.title = titles[currentScreen] || 'GRIDSHIELD // OS';
   }, [currentScreen, activeOperation]);
 
+  // Synchronize recommended tactical command to HelpBot
+  useEffect(() => {
+    if (activeOperation) {
+      const ideas = deriveNextIdeas(activeOperation);
+      if (ideas && ideas.length > 0 && ideas[0].cmd) {
+        useHelpBotStore.getState().setRecommendedCommand(ideas[0].cmd);
+      }
+    }
+  }, [activeOperation]);
+
   const renderScreen = () => {
     if (isLoading) {
       return (
@@ -216,6 +229,9 @@ export const App: React.FC = () => {
           onClose={() => setDevDiagnosticsOpen(false)}
         />
         <DiagnosticsOverlay />
+
+        {/* Floating Help Bot Widget */}
+        <HelpBotWidget />
 
         {/* Toast Notifications */}
         <FloatingPortal>
