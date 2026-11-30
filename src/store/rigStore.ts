@@ -64,6 +64,7 @@ interface RigStoreState {
   addShadowCredits: (amount: number) => void;
   addRep: (amount: number) => void;
   adjustNotoriety: (delta: number) => void;
+  setRigTier: (tier: RigTier) => Promise<void>;
 }
 
 const MANUFACTURERS: Record<RigSlotType, string[]> = {
@@ -391,6 +392,122 @@ export const useRigStore = create<RigStoreState>((set, get) => ({
 
       adjustNotoriety: (delta: number) => {
         set((state) => ({ wallet: { ...state.wallet, notoriety: Math.max(0, Math.min(100, state.wallet.notoriety + delta)) } }));
+      },
+
+      setRigTier: async (targetTier: RigTier) => {
+        const tierNames: Record<RigSlotType, Record<RigTier, string>> = {
+          cpu: {
+            1: 'Legacy Dual-Core (1.8GHz)',
+            2: 'Vesper Hexa-Core Thread Ripper',
+            3: 'HyperThread Labs Octa-Matrix 4.2GHz',
+            4: 'SiliconForge Neural Cluster 5.0GHz',
+            5: 'QuantumCore Sub-Zero 16-Core Matrix'
+          },
+          gpu: {
+            1: 'Integrated Graphics Unit',
+            2: 'NeonMatrix Shader Unit G2',
+            3: 'Apex Shader Tensor Array G3',
+            4: 'ShadowVector Cryptographic G4 Engine',
+            5: 'TensorGrid Quantum Deep-Learning Accelerator'
+          },
+          ram: {
+            1: '4GB DDR3 Low-Profile',
+            2: '8GB DDR4 High-Frequency Memory',
+            3: '16GB ZeroLag DDR4 Low-Latency',
+            4: '32GB DensePath ECC Server Memory',
+            5: '64GB Chronos Logic Quantum-DDR5 Array'
+          },
+          uplink: {
+            1: '100Mbps Ethernet Dongle',
+            2: '1Gbps FiberGhost PCIe NIC',
+            3: '2.5Gbps OpticMesh Fiber Controller',
+            4: '10Gbps PacketWave Synchronous Carrier',
+            5: '100Gbps VoidRoute Quantum Fiber Optical Interface'
+          },
+          storage: {
+            1: '128GB Spinning Rust HDD',
+            2: '512GB StashMedia SATA SSD',
+            3: '1TB NanoNAND NVMe M.2 Solid State',
+            4: '4TB CipherSolid Military-Grade Encrypted NVMe',
+            5: '16TB DarkVault Holographic High-Density Array'
+          },
+          cloak: {
+            1: 'Basic SOCKS4 Proxy List',
+            2: 'ShadowHop Multi-Node SOCKS5 Tunnel',
+            3: 'NullTrace Dynamic Mesh Bouncing Layer',
+            4: 'OnionRoute Deep-Relay Onion Router',
+            5: 'PhantomCloak Quantum Ghost IP Obfuscator'
+          }
+        };
+
+        const newRig: RigStateData = {
+          cpu: {
+            id: `cpu_t${targetTier}_admin`,
+            slot: 'cpu',
+            tier: targetTier,
+            condition: 'new',
+            name: tierNames.cpu[targetTier]
+          },
+          gpu: {
+            id: `gpu_t${targetTier}_admin`,
+            slot: 'gpu',
+            tier: targetTier,
+            condition: 'new',
+            name: tierNames.gpu[targetTier]
+          },
+          ram: {
+            id: `ram_t${targetTier}_admin`,
+            slot: 'ram',
+            tier: targetTier,
+            condition: 'new',
+            name: tierNames.ram[targetTier]
+          },
+          uplink: {
+            id: `uplink_t${targetTier}_admin`,
+            slot: 'uplink',
+            tier: targetTier,
+            condition: 'new',
+            name: tierNames.uplink[targetTier]
+          },
+          storage: {
+            id: `storage_t${targetTier}_admin`,
+            slot: 'storage',
+            tier: targetTier,
+            condition: 'new',
+            name: tierNames.storage[targetTier]
+          },
+          cloak: {
+            id: `cloak_t${targetTier}_admin`,
+            slot: 'cloak',
+            tier: targetTier,
+            condition: 'new',
+            name: tierNames.cloak[targetTier]
+          }
+        };
+
+        const actualTier = computeRigTier(newRig);
+        const isPhantom = actualTier === 5;
+
+        set({
+          rig: newRig,
+          currentTier: actualTier,
+          isPhantomRig: isPhantom,
+          marketStock: generateMarketStock(`market_t${actualTier}`, actualTier)
+        });
+
+        invalidateCapabilitiesCache();
+
+        const profileId = useProfileStore.getState().currentProfile?.id;
+        if (profileId) {
+          await saveProfileDomainState(profileId, 'rig', {
+            rig: newRig,
+            inventory: get().inventory,
+            marketStock: get().marketStock,
+            rotationCount: get().rotationCount,
+            currentTier: actualTier,
+            wallet: get().wallet,
+          });
+        }
       },
     })
 );

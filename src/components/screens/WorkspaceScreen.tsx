@@ -50,7 +50,8 @@ export const WorkspaceScreen: React.FC = () => {
       audioSynth.playCommandSubmit();
       let profile = currentProfile;
       if (!profile) {
-        profile = await createProfile('Operator');
+        setScreen('login');
+        return;
       }
       generateContracts(profile.rep);
       const contract = useGameStore.getState().contractsList[0];

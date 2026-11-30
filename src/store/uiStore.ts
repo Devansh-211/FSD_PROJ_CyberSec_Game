@@ -32,7 +32,7 @@ interface UIState {
 }
 
 export const useUIStore = create<UIState>((set, get) => ({
-  currentScreen: 'hub',
+  currentScreen: 'login',
   crtEnabled: false,
   scanlineIntensity: 0.4,
   activeModal: null,

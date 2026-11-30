@@ -98,7 +98,7 @@ export const Header: React.FC = () => {
 
       {/* Right: Operator Pill + 3 Clean Utility Buttons */}
       <div className="flex items-center gap-2 shrink-0">
-        {currentProfile && (
+        {currentProfile ? (
           <button
             onClick={() => {
               audioSynth.playKeystroke();
@@ -122,6 +122,17 @@ export const Header: React.FC = () => {
               {isCloudSynced ? <Cloud size={10} /> : <HardDrive size={10} />}
               {isCloudSynced ? 'CLOUD' : 'LOCAL'}
             </span>
+          </button>
+        ) : (
+          <button
+            onClick={() => {
+              audioSynth.playKeystroke();
+              setScreen('login');
+            }}
+            className="flex items-center gap-2 bg-[#10B981]/15 hover:bg-[#10B981]/25 border border-[#10B981]/40 text-[#10B981] px-2.5 py-1 rounded-sm font-mono text-xs font-bold transition-colors whitespace-nowrap"
+            title="Authenticate Operator Session"
+          >
+            <span>SIGN IN / AUTH</span>
           </button>
         )}
 

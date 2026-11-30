@@ -62,8 +62,8 @@ export const CampaignScreen: React.FC = () => {
         profile = list[0];
         await useProfileStore.getState().selectProfile(profile.id);
       } else {
-        profile = await useProfileStore.getState().createProfile('Operator');
-        await useProfileStore.getState().selectProfile(profile.id);
+        setScreen('login');
+        return;
       }
     }
     if (!profile) return;

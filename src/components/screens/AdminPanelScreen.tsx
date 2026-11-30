@@ -79,9 +79,9 @@ export const AdminPanelScreen: React.FC = () => {
     addToast('Admin Override', 'Skill tree reset to baseline.', 'info');
   };
 
-  const handleSetRigTier = (tier: 1 | 2 | 3 | 4 | 5) => {
+  const handleSetRigTier = async (tier: 1 | 2 | 3 | 4 | 5) => {
     audioSynth.playCommandSubmit();
-    useRigStore.setState({ currentTier: tier as any });
+    await useRigStore.getState().setRigTier(tier);
     addToast('Admin Override', `Rig hardware elevated to Tier ${tier}.`, 'success');
   };
 

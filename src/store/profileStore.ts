@@ -56,31 +56,8 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
 
   loadAllProfiles: async () => {
     try {
-      let list = await db.profiles.toArray();
-      if (list.length === 0) {
-        // Auto-provision default local operator profile so all functions and screens are immediately operational
-        const defaultProfile = await createNewProfile('Operator', 'specter');
-        defaultProfile.hasSeenSafetyNotice = true;
-        await db.profiles.update(defaultProfile.id, { hasSeenSafetyNotice: true });
-        list = [defaultProfile];
-      }
+      const list = await db.profiles.toArray();
       set({ profilesList: list, isLoading: false });
-
-      // Automatically select the last played profile if none selected
-      if (!get().currentProfile && list.length > 0) {
-        list.sort((a, b) => new Date(b.lastPlayed).getTime() - new Date(a.lastPlayed).getTime());
-        const selected = list[0];
-        if (selected.isProtected) {
-          set({ currentProfile: selected, isSessionLocked: true, authenticatedProfileId: null });
-        } else {
-          set({ currentProfile: selected, isSessionLocked: false, authenticatedProfileId: selected.id });
-          await useRigStore.getState().initializeForProfile(selected.id);
-          await useSkillTreeStore.getState().initializeForProfile(selected.id);
-          await useITAdminStore.getState().initializeForProfile(selected.id);
-          useCampaignStore.getState().initializeForProfile(selected.id);
-          invalidateCapabilitiesCache();
-        }
-      }
 
       // Non-blocking attempt to restore cloud session in background
       get().restoreCloudSession().catch(() => {});
