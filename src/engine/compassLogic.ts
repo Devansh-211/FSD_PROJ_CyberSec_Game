@@ -2,6 +2,7 @@
 // Pure logic for deriving Kill-Chain Phase, Current Goal, and Context-Aware Next Ideas
 
 import type { OperationState, HostNode, Credential, OperationObjective } from './types';
+import { OracleSolver } from './oracle';
 
 export interface KillChainStage {
   id: string;
@@ -120,6 +121,17 @@ export function deriveNextIdeas(
       { cmd: tutorialTryIt.command, reason: tutorialTryIt.reason || 'Execute tactical lesson command' },
       { cmd: 'help', reason: 'Open offensive command matrix' }
     ];
+  }
+
+  // Authoritative task-specific next step derived from operation walk-through
+  const redSteps = OracleSolver.buildRedWalkthroughSteps(operation);
+  const nextTargetStep = redSteps.find(s => !s.completed);
+  if (nextTargetStep && nextTargetStep.command) {
+    const upcoming = redSteps.filter(s => !s.completed).slice(0, 3);
+    return upcoming.map(u => ({
+      cmd: u.command,
+      reason: `${u.title}: ${u.whatWasExpected}`
+    }));
   }
 
   const hosts = Object.values(operation.hosts);

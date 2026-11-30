@@ -56,6 +56,21 @@ export class OracleSolver {
    * Models commands, evidence review, hash identification, wordlist building, social conversations, and submissions.
    */
   public static nextOptimalStep(state: OperationState): OracleStep {
+    // 0. Use the authoritative Walkthrough Steps to find the exact current uncompleted task
+    const walkthrough = OracleSolver.buildRedWalkthroughSteps(state);
+    const nextUncompleted = walkthrough.find((s) => !s.completed);
+
+    if (nextUncompleted && nextUncompleted.command) {
+      return {
+        id: `step_task_${nextUncompleted.id}`,
+        kind: 'command',
+        label: nextUncompleted.title,
+        command: nextUncompleted.command,
+        explanation: `${nextUncompleted.whatWasExpected} [Reason: ${nextUncompleted.reasoning}]`,
+        simSecondsEstimated: 20
+      };
+    }
+
     const unmetObjectives = state.objectives.filter((o) => !o.isCompleted);
     const currObjective = unmetObjectives[0];
 

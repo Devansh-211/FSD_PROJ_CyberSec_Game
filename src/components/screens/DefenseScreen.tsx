@@ -28,6 +28,7 @@ import { GiveUpWalkthroughModal } from '../workspace/GiveUpWalkthroughModal';
 import { ImpactMeter } from '../network/ImpactMeter';
 import { computeCommunityImpact } from '../../engine/resilience/impactEngine';
 import { HARBORVIEW_SERVICES } from '../../engine/resilience/harborview';
+import { OracleSolver } from '../../engine/oracle';
 
 interface TerminalLine {
   text: string;
@@ -104,6 +105,27 @@ export const DefenseScreen: React.FC = () => {
     const parts = raw.split(/\s+/);
     const action = parts[0].toLowerCase();
     const target = parts.slice(1).join(' ').trim();
+
+    if (action === 'hint' || action === 'hints' || action === 'next') {
+      if (activeScenario) {
+        const blueSteps = OracleSolver.buildBlueWalkthroughSteps(activeScenario);
+        const nextUnresolved = blueSteps.find(s => !s.completed);
+        if (nextUnresolved) {
+          setTerminalHistory(prev => [
+            ...prev,
+            { text: `[NEXT DEFENSE ACTION]: ${nextUnresolved.title}`, type: 'info' },
+            { text: `Command to run: ${nextUnresolved.command}`, type: 'bluehat' },
+            { text: `Reason: ${nextUnresolved.whatWasExpected}`, type: 'info' }
+          ]);
+        } else {
+          setTerminalHistory(prev => [
+            ...prev,
+            { text: '[+] All active threats have been mitigated and contained!', type: 'success' }
+          ]);
+        }
+      }
+      return;
+    }
 
     if (action === 'help') {
       setTerminalHistory(prev => [
